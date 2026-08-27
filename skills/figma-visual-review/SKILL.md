@@ -76,6 +76,14 @@ seeing the thing.**
    same things from step 3 — grouping, backgrounds, typography weight, spacing, dividers — not
    just "does the general vibe match."
 
+   **This comparison is a blocking gate, not a courtesy pass.** A mismatch found here isn't a note
+   for later — implement the fix, re-screenshot the live page, and re-compare before calling the
+   work done. For anything beyond a trivial visual diff, don't rely solely on your own read: spawn
+   a sub-agent with both images and the same checklist and treat what it finds as real input. Be
+   thorough — repeat the fix/re-screenshot/re-compare cycle until a pass comes back clean, not just
+   once. (`figma-build-workflow`'s "Hard rules" section states this same gate from the build side —
+   the two are one requirement, not two separate ones.)
+
 7. **When delegating this work to sub-agents** (e.g. a multi-page fix pass split across parallel
    agents), don't just paste `get_node_info` JSON into the agent's prompt and call it a spec.
    Either export the image yourself first and describe the structural findings in prose within the

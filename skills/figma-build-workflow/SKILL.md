@@ -19,6 +19,37 @@ target the official plugin, which is a separate connection this connector does n
 exporting and looking at rendered frames before implementing or judging them. Use both together:
 this skill for building/editing, that one for reading a frame back before writing code against it.
 
+## Hard rules — non-negotiable
+
+Everything below is elaborated in detail further down this file, but each of these three gets
+skipped often enough in practice that they're restated here, up front, as blocking requirements —
+not stylistic preferences you can weigh against convenience in the moment.
+
+1. **A Figma tool always outranks a manual action, especially for anything touching visual
+   layout.** If a tool exists that can set a color, position, size, spacing, or repeat an element,
+   use it — every single time, even when hand-typing a number or coordinate feels faster in the
+   moment. This is not a close call and it is not "usually" — manual layout math is a last resort
+   for the narrow, documented exceptions in "Known connector gotchas" below, nothing else. If you
+   do fall back to it, say so explicitly in your report; never ship it silently as if it were the
+   default path. See "Why tool-driven beats manual math" below.
+2. **Anything reused is one component, instanced — never copy-pasted.** The instant an element
+   exists, or will exist, more than once — in the same frame *or* a different one — it must become
+   a component (`create_component_from_node`) with every other occurrence a
+   `create_component_instance` of that same component. Duplicating a node (`clone_node`) or
+   redrawing a bespoke copy to get a second occurrence is the exact anti-pattern this rule
+   forbids, including for "just one more" occurrence, or when the copies are on different frames.
+   A fix made later must land once, on the source component, and reach every instance automatically
+   — if it doesn't, the thing was copy-pasted, not reused, and needs to be fixed. See "Components
+   for anything that repeats" below.
+3. **No task is finished until it has been exported, critiqued, and fixed — not just built.**
+   Before reporting any frame as done: export it (`export_node_as_image`), critique the actual
+   rendered image yourself and — for anything beyond a trivial change — also via a sub-agent
+   working from that same exported image, then implement fixes for whatever the critique surfaces,
+   and re-export to confirm the fix landed. Be thorough about this: don't stop at the first pass if
+   the re-export still shows a problem, and don't treat "I built it" as equivalent to "I looked at
+   the result and it's right" — only the second is a finished task. See "Screenshot-review loop,
+   then validate against three axes" below for the full gate.
+
 ## Setup (once per machine)
 
 This connector needs a local relay the Figma desktop plugin connects to — the MCP server alone
@@ -121,6 +152,17 @@ stop and build it as a component:
 This is the single highest-leverage step: a fix made once on the source component reaches every
 placed instance, instead of needing a fresh manual pass across every frame that has a copy.
 
+**Copy-paste is not reuse, even when it's fast.** `clone_node`, or manually re-drawing the same
+group of nodes a second time, produces two independent objects that happen to look alike right
+now — the moment either one changes, they drift, and nothing about the connector will warn you.
+If you catch yourself about to `clone_node` something for a second occurrence, that's the signal
+to stop and promote it to a component instead: `create_component_from_node` on the original, then
+`create_component_instance` for the copy you were about to make. This applies just as much across
+frames as within one — check `get_local_components()` (see "Before you start") before building
+anything that might already exist elsewhere in the file, and reuse a matching existing component
+rather than cloning or rebuilding it, even if the reuse means adjusting the existing component
+first (adding a variant, exposing a property) so it fits the new spot.
+
 ### 4. Auto-layout instead of manual x/y
 Apply `set_auto_layout` to any group whose children should stack, center, or resize predictably —
 an icon+label pair, a card's padding, a column's vertical rhythm. This removes an entire class of
@@ -174,6 +216,22 @@ actually look at the result before continuing — variables/components/auto-layo
 (grouping, hierarchy, spacing rhythm) that structural JSON hides. Get explicit user sign-off via
 screenshots before treating a frame as final — expect several review rounds on a genuinely new
 frame, not one-shot approval.
+
+**This step is a blocking gate, not an optional nicety — a frame is not "done" until it has
+passed through it.** Concretely, before you report any frame as finished:
+1. Export it.
+2. Critique the actual rendered image — not the structural JSON, not your memory of what you
+   built — against the three axes below, plus general composition (grouping, spacing rhythm,
+   alignment, whether it matches the source-of-truth code/copy from step 2 of "Before you start").
+3. For anything beyond a trivial, single-property tweak, get a second, independent look: spawn a
+   sub-agent, hand it the exported image (or have it export the same node itself) and the same
+   critique criteria, and treat its findings as real input, not a formality to route around.
+4. Implement fixes for everything the critique — yours or the sub-agent's — surfaces.
+5. Re-export and re-check. If the fix didn't land, or fixing one thing revealed another, repeat
+   from step 2. Don't stop at the first pass; be thorough rather than declaring victory on the
+   first re-export that looks "close enough."
+
+Only once a round of critique comes back clean does the frame get reported as finished.
 
 **Before calling a themed/multi-variant frame done, explicitly check all three of these — don't
 stop at "does it look plausible."** A frame that passes a first screenshot glance can still have
