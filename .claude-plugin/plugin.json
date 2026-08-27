@@ -1,0 +1,8 @@
+{
+  "name": "figma-workflow-kit",
+  "description": "Skills for building and reviewing Figma designs through the community claude-talk-to-figma-mcp connector: components/variables/auto-layout over hand-placed coordinates, and screenshot-based validation over reading structural JSON alone.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Koniev Maksym"
+  }
+}

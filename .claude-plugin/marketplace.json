@@ -1,0 +1,23 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "figma-workflow-kit",
+  "metadata": {
+    "description": "Two Claude Code skills for disciplined Figma work through the community claude-talk-to-figma-mcp connector, plus the bundled MCP server config."
+  },
+  "owner": {
+    "name": "Koniev Maksym"
+  },
+  "plugins": [
+    {
+      "name": "figma-workflow-kit",
+      "description": "Build Figma frames as a real system (variables, styles, components, auto-layout) instead of one-off rectangles, and review/implement against them from rendered screenshots instead of raw node JSON. Bundles the claude-talk-to-figma-mcp connector.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Koniev Maksym"
+      },
+      "source": ".",
+      "category": "design",
+      "tags": ["figma", "design", "mcp", "auto-layout", "components", "design-review"]
+    }
+  ]
+}
